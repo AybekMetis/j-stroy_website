@@ -126,7 +126,7 @@ nav a:hover {
   color: #fff;
 }
 .burger {
-  margin-left: auto;
+  /* margin-left: auto; */
   width: 48px;
   height: 48px;
   background: none;

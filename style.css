@@ -294,9 +294,33 @@ color: #fff;
   margin-top: auto;
   color: var(--ink);
 }
-/* .why {
-  background: var(--plaster);
-} */
+/* section why */
+.why {
+  position: relative;
+  overflow: hidden;
+}
+
+.why::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 120px;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+  pointer-events: none;
+}
+
+.why .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.why .wrap {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 100px;
+}
+
+
 .why .item {
   background:#0c0f15;
   border-radius: var(--r);

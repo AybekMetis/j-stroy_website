@@ -2,6 +2,13 @@
 import html
 import json
 import os
+import re
+
+CAT_TO_FILTER = {
+    'Дизайн': 'design',
+    'Реализация': 'repair',
+    'Коммерция': 'commerce',
+}
 
 SITE = 'https://j-stroy.uz'
 

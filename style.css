@@ -1730,3 +1730,50 @@ img {
 #proc-panel.is-animating .proc-body {
   animation-delay: 0.06s;
 }
+
+/* страница портфолио */
+
+#lb,
+#lb[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(960px, calc(100% - 24px));
+  max-height: 90dvh;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: #0d1626;
+  color: #fff;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#lb:not([open]) {
+  display: none;
+}
+
+#lb::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+#lb .lbi {
+  position: relative;
+  width: 100%;
+  height: min(76dvh, 680px);
+  min-height: 240px;
+  aspect-ratio: auto;
+  max-height: none;
+}
+
+#lb .bar2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #142238;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}

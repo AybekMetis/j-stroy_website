@@ -320,6 +320,12 @@ const PROCESS_DATA = {
   const keys = Object.keys(PROCESS_DATA);
   let activeKey = 'design';
 
+  function animatePanel() {
+    panel.classList.remove('is-animating');
+    void panel.offsetWidth;
+    panel.classList.add('is-animating');
+  }
+
   function initProcAccordion() {
     otherList.querySelectorAll('.proc-other-item').forEach(d => {
       const summary = d.querySelector('summary');
@@ -430,10 +436,17 @@ const restKeys = keys.filter(k => k !== activeKey);
     initProcAccordion();
   }
 
+  function animatePanel() {
+    panel.classList.remove('is-animating');
+    void panel.offsetWidth;
+    panel.classList.add('is-animating');
+  }
+
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       activeKey = tab.dataset.proc;
       renderActive();
+      animatePanel();
     });
   });
 
@@ -442,6 +455,7 @@ const restKeys = keys.filter(k => k !== activeKey);
     if (!switchBtn) return;
     activeKey = switchBtn.dataset.select;
     renderActive();
+    animatePanel();
     panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 

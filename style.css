@@ -1701,9 +1701,32 @@ img {
     grid-template-columns: 1fr;
   }
 
+  .proc-media {
+    order: -1;
+  }
 
   .proc-cta-box {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+@keyframes procFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#proc-panel.is-animating .proc-head,
+#proc-panel.is-animating .proc-body {
+  animation: procFadeIn 0.55s ease both !important;
+}
+
+#proc-panel.is-animating .proc-body {
+  animation-delay: 0.06s;
 }

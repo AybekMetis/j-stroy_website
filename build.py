@@ -1,5 +1,6 @@
-"""Генератор страниц проектов: python3 build.py"""
+"""Генератор страниц проектов и sitemap.xml: python3 build.py"""
 import html
+import json
 import os
 
 SITE = 'https://j-stroy.uz'
@@ -49,10 +50,9 @@ P = [
         'works': [
             "Реализовали ремонт согласно утверждённому дизайн-проекту",
             "Выполнили отделочные и инженерные работы",
-            "Укомплектовали офис мебелью и необходимым оборудованием",  
+            "Укомплектовали офис мебелью и необходимым оборудованием",
             "Организовали переезд из старого офиса в новое пространство",
             "Подготовили офис к полноценной работе в кратчайшие сроки"
-            
         ],
         'result': 'Офис площадью 50 м² был реализован в кратчайшие сроки и полностью подготовлен к работе.'
                   'Мы позаботились не только о ремонте, но и о деталях, которые делают пространство удобным для сотрудников и гостей компании.',
@@ -60,7 +60,7 @@ P = [
         'ba': False,
         'n': 7
     },
-        {
+    {
         'slug': 'design75',
         'title': 'Дизайн 3х комнатной квартиры',
         'cat': 'Коммерческие объекты',
@@ -80,14 +80,13 @@ P = [
         'works': [
             "Проанализировали исходную планировку и особенности квартиры",
             "Разработали планировочные решения и функциональное зонирование",
-            "Подобрали стилистическую концепцию и цветовую палитру интерьера",  
+            "Подобрали стилистическую концепцию и цветовую палитру интерьера",
             "Проработали отделочные материалы и фактуры с учётом практичности и простоты ухода",
-            " Разработали концепцию освещения для каждого помещения",
+            "Разработали концепцию освещения для каждого помещения",
             "Предусмотрели особенности интерьера с учётом проживания домашних питомцев",
             "Продумали функциональные зоны и детали для комфортного проживания котиков",
             "Подобрали мебель, сантехнику и элементы интерьера",
             "Подготовили визуализации и необходимую проектную документацию"
-            
         ],
         'result': 'Для молодой пары был разработан индивидуальный дизайн-проект трёхкомнатной квартиры с учётом всех их предпочтений,'
                   ' образа жизни и даже особенностей проживания домашних питомцев.'
@@ -96,45 +95,68 @@ P = [
         'ba': False,
         'n': 7
     },
-     
-
 ]
 
 e = html.escape
 
+
+def build_schema(p, desc_text):
+    sl = p['slug']
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": p['title'],
+        "description": desc_text,
+        "image": f"{SITE}/images/portfolio/{sl}/1.webp",
+        "url": f"{SITE}/projects/{sl}.html",
+        "author": {
+            "@type": "Organization",
+            "name": "J-STROY",
+            "url": SITE
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "J-STROY",
+            "url": SITE
+        }
+    }
+    return json.dumps(data, ensure_ascii=False, indent=2)
+
+
 def page(p):
     sl = p['slug']
     st = f"--a:{p['a']};--b:{p['b']}"
-    
+
     facts = ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in p['facts'])
     works = ''.join(f'<li>{e(w)}</li>' for w in p['works'])
 
-    # Галерея ссылается на папку images и формат .webp
     gal = ''.join(
-            f'<button class="ph g" style="{st}" data-b="../images/portfolio/{sl}/{i}"'
-            f'data-alt="{e(p["title"])}, фото {i}" aria-label="Открыть фото {i}"></button>'  
-            for i in range(2, p['n'] + 1)
-        )
-    
-    # Слайдер «До и после»
+        f'<button class="ph g" style="{st}" data-b="../images/portfolio/{sl}/{i}"'
+        f'data-alt="{e(p["title"])}, фото {i}" aria-label="Открыть фото {i}"></button>'
+        for i in range(2, p['n'] + 1)
+    )
+
     ba = f'''<h2>До и после</h2>
   <div class="ba"><div class="ph" style="--a:#7d8590;--b:#4a505a" data-b="../images/portfolio/{sl}/after.webp" data-alt="После"></div>
    <div class="ph before" style="--a:#bfc5cc;--b:#8a919b" data-b="../images/portfolio/{sl}/before..webp" data-alt="До"></div>
    <input type="range" min="0" max="100" value="50" aria-label="Сравнить до и после"><span class="tag l">До</span><span class="tag r">После</span></div>''' if p['ba'] else ''
-    
+
     more = ''.join(
-        f'<a class="card" href="{o["slug"]}.html"><h3>{e(o["title"].split(":")[0])}</h3><span>{e(o["cat"])}</span></a>' 
+        f'<a class="card" href="{o["slug"]}.html"><h3>{e(o["title"].split(":")[0])}</h3><span>{e(o["cat"])}</span></a>'
         for o in P if o is not p
     )
-    
-    desc = e(p['task'][:150])
+
+    desc_raw = p['task'][:150]
+    desc = e(desc_raw)
+    schema_json = build_schema(p, desc_raw)
 
     rev_text, rev_author = p.get('review') or ('', '')
     review_html = (
         f'<h2>Отзыв клиента</h2>\n  <blockquote><p>{e(rev_text)}</p><footer>{e(rev_author)}</footer></blockquote>'
         if (rev_text.strip() or rev_author.strip())
-        else '')
-    
+        else ''
+    )
+
     return f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -150,6 +172,9 @@ def page(p):
 <meta property="og:image" content="{SITE}/images/portfolio/{sl}/1.webp">
 <meta name="theme-color" content="#16263d">
 <link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{schema_json}
+</script>
 </head>
 <body>
 <header>
@@ -199,8 +224,30 @@ def page(p):
 <script src="../case.js"></script>
 </body></html>'''
 
+
+def write_sitemap():
+    urls = [
+        f'  <url>\n    <loc>{SITE}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>'
+    ]
+    for p in P:
+        urls.append(
+            f'  <url>\n    <loc>{SITE}/projects/{p["slug"]}.html</loc>\n'
+            f'    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>'
+        )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + '\n'.join(urls)
+        + '\n</urlset>\n'
+    )
+    with open('sitemap.xml', 'w', encoding='utf-8') as f:
+        f.write(xml)
+
+
 os.makedirs('projects', exist_ok=True)
 for p in P:
-    open(f"projects/{p['slug']}.html", 'w', encoding='utf-8').write(page(p))
+    with open(f"projects/{p['slug']}.html", 'w', encoding='utf-8') as f:
+        f.write(page(p))
 
+write_sitemap()
 print('ok', len(P))
